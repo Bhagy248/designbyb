@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props { title?: string; description?: string; current?: 'work' | 'about' | 'start' | null; noindex?: boolean }
+const { title, description = site.description, current = null, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.person,
+  jobTitle: 'Product designer',
+  url: site.url,
+  sameAs: [site.linkedin],
+  address: { '@type': 'PostalAddress', addressLocality: 'Pune', addressCountry: 'IN' },
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#F3F0E8" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Design by B — home"><span class="mark" aria-hidden="true">B</span><span>Design by <em>B</em></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#work" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+        <a href="/about" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+        <a class="btn btn--olive" href="/start" aria-current={current === 'start' ? 'page' : undefined}>Start a project</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© {new Date().getFullYear()} {site.person} · designbyb.in</span>
+      <nav aria-label="Elsewhere"><a href={site.linkedin} rel="me noopener" target="_blank">LinkedIn</a><a href={`mailto:${site.email}`}>Email</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

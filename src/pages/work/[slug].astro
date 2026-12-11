@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection, render } from 'astro:content';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length] } }));
+}
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const hasBody = (entry.body ?? '').trim().length > 0;
+const num = String(d.order).padStart(2, '0');
+---
+<Base title={d.title} description={d.summary} current="work">
+  <div class="wrap">
+    <section style="padding:clamp(48px,7vw,72px) 0 48px;display:flex;flex-direction:column;gap:24px">
+      <a href="/#work" style="font-size:14px;color:var(--muted)">← All work</a>
+      <p class="label label--olive">{num} — {d.domain}</p>
+      <h1 class="display" style="font-size:clamp(40px,5.6vw,68px);max-width:960px">{d.title}</h1>
+      <p class="lead" style="max-width:720px;font-size:clamp(18px,1.8vw,20px)">{d.summary}</p>
+    </section>
+
+    <dl class="meta">
+      <div><dt>My role</dt><dd>{d.role}</dd></div>
+      {d.scope && <div><dt>Scope</dt><dd>{d.scope}</dd></div>}
+      {d.team && <div><dt>Team</dt><dd>{d.team}</dd></div>}
+      {d.tools && <div><dt>Tools</dt><dd>{d.tools}</dd></div>}
+    </dl>
+
+    {d.nda && (
+      <p class="note"><Icon name="lock" size={18} /> Visuals recreated for confidentiality — fictional brand and data. The problem, constraints and decisions are real.</p>
+    )}
+
+    {d.hero && <img src={d.hero} alt={d.heroAlt ?? ''} style="margin-top:40px;border-radius:8px;border:1px solid var(--line)" />}
+
+    <article class="prose">
+      {hasBody ? <Content /> : (
+        <div class="pending">
+          <p class="label label--olive" style="margin-bottom:8px">Full case study in progress</p>
+          <p>The detailed write-up for this project is being prepared. If it's relevant to what you're building, <a href="/start" style="border-bottom:1px solid currentColor">tell me about your project</a> and I'll walk you through it.</p>
+        </div>
+      )}
+    </article>
+
+    <a class="next" href={`/work/${next.id}`}>
+      <span style="display:flex;flex-direction:column;gap:6px">
+        <span class="label">Next — {String(next.data.order).padStart(2, '0')} · {next.data.domain}</span>
+        <span class="serif" style="font-size:clamp(24px,3vw,32px)">{next.data.title}</span>
+      </span>
+      <Icon name="arrow" size={28} />
+    </a>
+  </div>
+</Base>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { path, steps, tools } from '../data/site';
+// To add your portrait: put the photo in /public (e.g. /public/portrait.jpg) and set the value below.
+const portrait: string | null = null;
+---
+<Base title="About" description="Applied Art graduate, nine years as lead UI/UX designer at Koru UX, now an independent product designer in Pune." current="about">
+  <div class="wrap">
+    <section style="padding:clamp(56px,8vw,88px) 0 72px;display:flex;flex-wrap:wrap;gap:56px;align-items:flex-end">
+      <div style="flex:999 1 520px;display:flex;flex-direction:column;gap:24px">
+        <p class="label label--olive">About</p>
+        <h1 class="display" style="font-size:clamp(40px,5.4vw,64px)">I learned layout with a pencil. Now I use it on <em class="accent">software with a lot of rules.</em></h1>
+      </div>
+      <div class="portrait">{portrait ? <img src={portrait} alt="Bhagyashri Yewale" /> : <span>Portrait photo</span>}</div>
+    </section>
+
+    <section class="section split">
+      <h2 class="h2" style="font-size:clamp(28px,3.4vw,36px)">The short version</h2>
+      <div>
+        <p>I trained in Applied Art, specialising in typography — composition, hierarchy and spacing, learned by hand. I started in graphic design, moved into UI, and spent nine years as lead UI/UX designer at Koru UX, working on healthcare, logistics and AI products, including an award-winning project, and mentoring a small team of designers.</p>
+        <p>Today I'm independent. I work directly with product teams, and with partner studios such as Thirty Two North when a project needs more hands. My strength is execution: taking ambiguous requirements and complex business rules to screens that developers can build and people can use.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="h2" style="font-size:clamp(28px,3.4vw,36px);margin-bottom:32px">Path so far</h2>
+      {path.map((p) => (
+        <div class="row"><span class="row__years">{p.years}</span><span class="row__what">{p.what}</span><span class="row__detail">{p.detail}</span></div>
+      ))}
+    </section>
+
+    <section class="section">
+      <h2 class="h2" style="font-size:clamp(28px,3.4vw,36px);margin-bottom:32px">How I work</h2>
+      <div class="grid">
+        {steps.map((s, i) => (
+          <div class="card"><span class="label label--olive">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3><p>{s.body}</p></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section split">
+      <h2 class="h2" style="font-size:clamp(28px,3.4vw,36px)">On AI</h2>
+      <p class="serif" style="font-size:clamp(22px,2.4vw,26px);line-height:1.45;color:var(--ink)">I use Claude, ChatGPT, Gemini, Lovable and Figma Make every week to explore faster and prototype sooner. <em class="accent">The tools speed up the work; deciding what's right stays with me.</em></p>
+    </section>
+
+    <section class="section" style="padding:48px 0">
+      <div class="strip" style="border:0;padding:0"><span style="color:var(--ink)">Tools</span>{tools.map((t) => <span>{t}</span>)}</div>
+    </section>
+
+    <section class="cta">
+      <h2>Let's talk about your product.</h2>
+      <a class="btn btn--light" href="/start">Start a project →</a>
+    </section>
+  </div>
+</Base>
